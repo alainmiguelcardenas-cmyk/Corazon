@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Corazón de onda</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    canvas {
+      background: #020617;
+      border-radius: 16px;
+      box-shadow: 0 0 40px rgba(255,0,100,0.3);
+    }
+
+    .texto {
+      position: absolute;
+      top: 20px;
+      color: white;
+      font-size: 28px;
+      text-align: center;
+      width: 100%;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="texto">💖 Te quiero 💖</div>
+
+  <canvas id="canvas" width="500" height="500"></canvas>
+
+  <!-- Música (cambia el archivo por uno tuyo) -->
+  <audio id="musica" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const musica = document.getElementById("musica");
+
+    let t = 0;
+    let velocidadColor = 20;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.beginPath();
+      ctx.lineWidth = 2;
+
+      for (let i = 0; i < Math.PI * 2; i += 0.01) {
+        let x = 16 * Math.pow(Math.sin(i), 3);
+        let y = -(13 * Math.cos(i) - 5 * Math.cos(2*i) - 2 * Math.cos(3*i) - Math.cos(4*i));
+
+        // Onda animada
+        let wave = Math.sin(i * 8 + t) * 0.5;
+
+        let drawX = canvas.width / 2 + x * 10;
+        let drawY = canvas.height / 2 + (y + wave) * 10;
+
+        if (i === 0) ctx.moveTo(drawX, drawY);
+        else ctx.lineTo(drawX, drawY);
+      }
+
+      // Gradiente animado
+      let gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, `hsl(${t * velocidadColor}, 100%, 60%)`);
+      gradient.addColorStop(1, `hsl(${t * velocidadColor + 60}, 100%, 50%)`);
+
+      ctx.strokeStyle = gradient;
+      ctx.stroke();
+
+      t += 0.03;
+      requestAnimationFrame(draw);
+    }
+
+    // Click = cambia velocidad de color + reproduce música
+    canvas.addEventListener("click", () => {
+      velocidadColor += 10;
+
+      // Reproducir música (necesario interacción del usuario)
+      musica.play().catch(() => {});
+    });
+
+    draw();
+  </script>
+
+</body>
+</html>
